@@ -10,7 +10,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -29,14 +31,10 @@ public class AdminDataInitializer implements CommandLineRunner {
     private String password;
 
     @Override
+    @Transactional
     public void run(String... args) {
 
-        Role role = roleRepository.findByName("SUPER_ADMIN")
-                .orElseGet(() -> roleRepository.save(
-                        Role.builder()
-                                .name("SUPER_ADMIN")
-                                .build()
-                ));
+        createRoles();
 
         if (userRepository.findByUsername(username).isPresent()) {
             log.info("Initial admin user already exists.");
@@ -48,15 +46,43 @@ public class AdminDataInitializer implements CommandLineRunner {
             return;
         }
 
+        Role superAdminRole = roleRepository.findByName("SUPER_ADMIN")
+                .orElseThrow(() -> new IllegalStateException(
+                        "SUPER_ADMIN role not found"));
+
         User admin = User.builder()
                 .username(username)
                 .password(passwordEncoder.encode(password))
                 .enabled(true)
-                .roles(Set.of(role))
+                .roles(Set.of(superAdminRole))
                 .build();
 
         userRepository.save(admin);
 
         log.info("Initial SUPER_ADMIN user created successfully.");
+    }
+
+    private void createRoles() {
+
+        List<String> roles = List.of(
+                "SUPER_ADMIN",
+                "HR",
+                "MANAGER",
+                "EMPLOYEE"
+        );
+
+        for (String roleName : roles) {
+
+            if (roleRepository.findByName(roleName).isEmpty()) {
+
+                roleRepository.save(
+                        Role.builder()
+                                .name(roleName)
+                                .build()
+                );
+
+                log.info("Created role: {}", roleName);
+            }
+        }
     }
 }
