@@ -1,4 +1,3 @@
-
 package com.ems.app.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -137,5 +136,22 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected error occurred",
                 request);
-    }
+	}
+
+	@ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+	public ResponseEntity<ErrorResponse> handleAuthenticationException(
+			org.springframework.security.core.AuthenticationException ex, HttpServletRequest request) {
+		log.warn("Authentication failed for request: {}", request.getRequestURI());
+
+	    ErrorResponse error = ErrorResponse.builder()
+	            .timestamp(LocalDateTime.now())
+	            .status(HttpStatus.UNAUTHORIZED.value())
+	            .error("Unauthorized")
+	            .message("Invalid username or password")
+	            .path(request.getRequestURI())
+	            .build();
+
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+	}
+
 }

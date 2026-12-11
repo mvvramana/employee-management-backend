@@ -1,4 +1,3 @@
-
 package com.ems.app.exception;
 
 public class ResourceNotFoundException extends RuntimeException {

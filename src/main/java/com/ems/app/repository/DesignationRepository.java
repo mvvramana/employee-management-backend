@@ -1,4 +1,3 @@
-
 package com.ems.app.repository;
 
 import com.ems.app.entity.Designation;

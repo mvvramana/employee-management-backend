@@ -1,4 +1,3 @@
-
 package com.ems.app.entity;
 
 import java.time.LocalDate;
@@ -32,42 +31,42 @@ import lombok.Setter;
 @Builder
 public class Employee {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String employeeCode;
+	@Column(nullable = false, unique = true)
+	private String employeeCode;
 
-    @Column(nullable = false)
-    private String firstName;
+	@Column(nullable = false)
+	private String firstName;
 
-    private String lastName;
+	private String lastName;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+	@Column(nullable = false, unique = true)
+	private String email;
 
-    private String phone;
+	private String phone;
 
-    private LocalDate joiningDate;
+	private LocalDate joiningDate;
 
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private EmployeeStatus status = EmployeeStatus.ACTIVE;
+	@Enumerated(EnumType.STRING)
+	@Builder.Default
+	private EmployeeStatus status = EmployeeStatus.ACTIVE;
 
-    @OneToOne
-    @JoinColumn(name = "user_id", unique = true)
-    private User user;
+	@OneToOne
+	@JoinColumn(name = "user_id", unique = true)
+	private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id")
-    private Department department;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "department_id")
+	private Department department;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "designation_id")
-    private Designation designation;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "designation_id")
+	private Designation designation;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "manager_id")
-    private Employee manager;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "manager_id")
+	private Employee manager;
 }
