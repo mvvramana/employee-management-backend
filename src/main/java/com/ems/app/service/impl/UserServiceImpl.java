@@ -1,5 +1,15 @@
 package com.ems.app.service.impl;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.ems.app.dto.UpdateUserRolesRequestDto;
+import com.ems.app.dto.UpdateUserStatusRequestDto;
 import com.ems.app.dto.UserRequestDto;
 import com.ems.app.dto.UserResponseDto;
 import com.ems.app.entity.Role;
@@ -9,14 +19,9 @@ import com.ems.app.exception.ResourceNotFoundException;
 import com.ems.app.repository.RoleRepository;
 import com.ems.app.repository.UserRepository;
 import com.ems.app.service.UserService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -68,5 +73,65 @@ public class UserServiceImpl implements UserService {
                         .map(Role::getName)
                         .collect(Collectors.toSet()))
                 .build();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserResponseDto> getAllUsers() {
+
+        log.info("Fetching all users");
+
+        return userRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDto updateUserRoles(
+            Long userId,
+            UpdateUserRolesRequestDto request) {
+
+        log.info("Updating roles for user ID: {}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with ID: " + userId));
+
+        Set<Role> roles = request.getRoles().stream()
+                .map(roleName -> roleRepository.findByName(roleName)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Role not found: " + roleName)))
+                .collect(Collectors.toSet());
+
+        user.setRoles(roles);
+
+        User updatedUser = userRepository.save(user);
+
+        log.info("Roles updated successfully for user ID: {}", userId);
+
+        return mapToResponse(updatedUser);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDto updateUserStatus(
+            Long userId,
+            UpdateUserStatusRequestDto request) {
+
+        log.info("Updating account status for user ID: {}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with ID: " + userId));
+
+        user.setEnabled(request.getEnabled());
+
+        User updatedUser = userRepository.save(user);
+
+        log.info("Account status updated successfully for user ID: {}", userId);
+
+        return mapToResponse(updatedUser);
     }
 }

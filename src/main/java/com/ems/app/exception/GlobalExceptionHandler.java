@@ -11,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
@@ -152,6 +153,22 @@ public class GlobalExceptionHandler {
 	            .build();
 
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex,
+			HttpServletRequest request) {
+		log.warn("Access denied for request: {}", request.getRequestURI());
+
+	    ErrorResponse error = ErrorResponse.builder()
+	            .timestamp(LocalDateTime.now())
+	            .status(HttpStatus.FORBIDDEN.value())
+	            .error("Forbidden")
+	            .message("You don't have permission to access this resource")
+	            .path(request.getRequestURI())
+	            .build();
+
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
 	}
 
 }
